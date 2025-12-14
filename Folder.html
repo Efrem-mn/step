@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Folder Component</title>
+    <style>
+      :root {
+        --folder-color: #5227ff;
+        --folder-back-color: #4711ff;
+        --paper-1: #e6e6e6;
+        --paper-2: #f2f2f2;
+        --paper-3: #ffffff;
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: #111;
+      }
+
+      .folder-container {
+        position: relative;
+        transform: scale(2); /* adjust folder size */
+      }
+
+      .folder {
+        position: relative;
+        cursor: pointer;
+        transition: all 0.2s ease-in;
+      }
+
+      .folder:hover {
+        transform: translateY(-8px);
+      }
+
+      .folder__back {
+        position: relative;
+        width: 100px;
+        height: 80px;
+        background: var(--folder-back-color);
+        border-radius: 0px 10px 10px 10px;
+      }
+
+      .folder__back::after {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        bottom: 98%;
+        left: 0;
+        width: 30px;
+        height: 10px;
+        background: var(--folder-back-color);
+        border-radius: 5px 5px 0 0;
+      }
+
+      .paper {
+        position: absolute;
+        z-index: 2;
+        bottom: 10%;
+        left: 50%;
+        transform: translate(-50%, 10%);
+        width: 70%;
+        height: 80%;
+        background: var(--paper-1);
+        border-radius: 10px;
+        transition: all 0.3s ease-in-out;
+      }
+
+      .paper:nth-child(2) {
+        background: var(--paper-2);
+        width: 80%;
+        height: 70%;
+      }
+
+      .paper:nth-child(3) {
+        background: var(--paper-3);
+        width: 90%;
+        height: 60%;
+      }
+
+      .folder__front {
+        position: absolute;
+        z-index: 3;
+        width: 100%;
+        height: 100%;
+        background: var(--folder-color);
+        border-radius: 5px 10px 10px 10px;
+        transform-origin: bottom;
+        transition: all 0.3s ease-in-out;
+      }
+
+      .folder.open .paper:nth-child(1) {
+        transform: translate(-120%, -70%) rotateZ(-15deg);
+      }
+
+      .folder.open .paper:nth-child(2) {
+        transform: translate(10%, -70%) rotateZ(15deg);
+        height: 80%;
+      }
+
+      .folder.open .paper:nth-child(3) {
+        transform: translate(-50%, -100%) rotateZ(5deg);
+        height: 80%;
+      }
+
+      .folder.open .folder__front {
+        transform: skew(15deg) scaleY(0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="folder-container">
+      <div class="folder" id="folder">
+        <div class="folder__back">
+          <div class="paper paper-1"></div>
+          <div class="paper paper-2"></div>
+          <div class="paper paper-3"></div>
+          <div class="folder__front"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const folder = document.getElementById("folder");
+      const papers = folder.querySelectorAll(".paper");
+
+      folder.addEventListener("click", () => {
+        folder.classList.toggle("open");
+        // Reset papers to initial positions
+        papers.forEach((paper, index) => {
+          paper.style.transition = "transform 0.3s ease";
+          paper.style.transform = getPaperTransform(
+            index,
+            folder.classList.contains("open")
+          );
+          setTimeout(() => (paper.style.transition = ""), 300); // remove after transition
+        });
+      });
+
+      function getPaperTransform(index, isOpen) {
+        if (!isOpen) return "translate(-50%, 10%) rotateZ(0deg)";
+        switch (index) {
+          case 0:
+            return "translate(-120%, -70%) rotateZ(-15deg)";
+          case 1:
+            return "translate(10%, -70%) rotateZ(15deg)";
+          case 2:
+            return "translate(-50%, -100%) rotateZ(5deg)";
+          default:
+            return "";
+        }
+      }
+
+      papers.forEach((paper, index) => {
+        paper.addEventListener("mousemove", (e) => {
+          if (!folder.classList.contains("open")) return;
+          const rect = paper.getBoundingClientRect();
+          const centerX = rect.left + rect.width / 2;
+          const centerY = rect.top + rect.height / 2;
+          let offsetX = (e.clientX - centerX) * 0.08; // reduced factor to stay inside
+          let offsetY = (e.clientY - centerY) * 0.08;
+
+          // Bound the movement so paper doesn’t escape folder
+          offsetX = Math.max(Math.min(offsetX, 15), -15);
+          offsetY = Math.max(Math.min(offsetY, 15), -15);
+
+          const baseTransform = getPaperTransform(index, true);
+          paper.style.transform = `translate(calc(${
+            baseTransform.split("translate(")[1].split(")")[0]
+          } + ${offsetX}px), calc(${
+            baseTransform.split(",")[1]
+          } + ${offsetY}px)) rotateZ(${
+            baseTransform.match(/rotateZ\((.*)deg\)/)[1]
+          }deg)`;
+        });
+
+        paper.addEventListener("mouseleave", () => {
+          if (!folder.classList.contains("open")) return;
+          paper.style.transition = "transform 0.3s ease";
+          paper.style.transform = getPaperTransform(index, true);
+          setTimeout(() => (paper.style.transition = ""), 300);
+        });
+      });
+    </script>
+  </body>
+</html>

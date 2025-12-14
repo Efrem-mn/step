@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Slide</title>
+
+    <style>
+      body {
+        background: #0d0716;
+        display: flex;
+        justify-content: center;
+        margin-top: 40px;
+        font-family: Arial;
+      }
+
+      .carousel {
+        width: 320px;
+        overflow: hidden;
+        border: 1px solid #555;
+        border-radius: 20px;
+        background: #0d0716;
+        padding: 16px;
+      }
+
+      .track {
+        display: flex;
+        transition: transform 0.6s ease-out;
+        gap: 16px;
+      }
+
+      .item {
+        flex: 0 0 288px;
+        background: #1a1126;
+        border: 1px solid #555;
+        border-radius: 16px;
+        padding: 20px;
+        color: #fff;
+      }
+
+      .icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 14px;
+        font-size: 20px;
+        color: #000;
+      }
+
+      .title {
+        font-size: 20px;
+        font-weight: 900;
+        margin-bottom: 8px;
+      }
+
+      .indicators {
+        margin-top: 14px;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        background: #555;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .dot.active {
+        background: #fff;
+        transform: scale(1.2);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="carousel">
+      <div class="track" id="track">
+        <div class="item">
+          <div class="icon-box">📝</div>
+          <div class="title">Text Animations</div>
+          <p>Cool text animations.</p>
+        </div>
+
+        <div class="item">
+          <div class="icon-box">✨</div>
+          <div class="title">Animations</div>
+          <p>Smooth UI animations.</p>
+        </div>
+
+        <div class="item">
+          <div class="icon-box">📦</div>
+          <div class="title">Components</div>
+          <p>Reusable UI elements.</p>
+        </div>
+
+        <div class="item">
+          <div class="icon-box">🎨</div>
+          <div class="title">Backgrounds</div>
+          <p>Beautiful gradients.</p>
+        </div>
+
+        <div class="item">
+          <div class="icon-box">💻</div>
+          <div class="title">Common UI</div>
+          <p>Coming soon!</p>
+        </div>
+      </div>
+
+      <div class="indicators" id="dots"></div>
+    </div>
+
+    <script>
+      const track = document.getElementById("track");
+      const dotsContainer = document.getElementById("dots");
+
+      const total = 5;
+      let index = 0;
+
+      // Create dots
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement("div");
+        dot.className = "dot" + (i === 0 ? " active" : "");
+        dot.onclick = () => goTo(i);
+        dotsContainer.appendChild(dot);
+      }
+
+      const dots = document.querySelectorAll(".dot");
+
+      function goTo(i) {
+        index = i;
+        track.style.transform = `translateX(-${304 * index}px)`;
+
+        dots.forEach((d, n) => {
+          d.classList.toggle("active", n === index);
+        });
+      }
+
+      // autoplay
+      setInterval(() => {
+        index = (index + 1) % total;
+        goTo(index);
+      }, 3000);
+    </script>
+  </body>
+</html>
